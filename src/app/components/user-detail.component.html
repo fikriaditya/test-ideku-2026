@@ -1,0 +1,62 @@
+<div class="container">
+  <a routerLink="/users" class="back-link">← Back to Users</a>
+
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="loading">Loading user...</div>
+  }
+
+  <!-- Error State -->
+  @if (error()) {
+    <div class="error">{{ error() }}</div>
+  }
+
+  <!-- User Details -->
+  @if (!loading() && user()) {
+    <div class="detail-card">
+      <h1>{{ user()!.name || '-' }}</h1>
+      <p class="username"><strong>Username:</strong> {{ user()!.username || '-' }}</p>
+      <p class="email"><strong>Email:</strong> {{ user()!.email || '-' }}</p>
+      
+      @if (user()!.phone) {
+        <p class="phone"><strong>Phone:</strong> {{ user()!.phone }}</p>
+      } @else {
+        <p class="phone"><strong>Phone:</strong> -</p>
+      }
+
+      @if (user()!.website) {
+        <p class="website"><strong>Website:</strong> <a [href]="'https://' + user()!.website" target="_blank">{{ user()!.website }}</a></p>
+      } @else {
+        <p class="website"><strong>Website:</strong> -</p>
+      }
+
+      <div class="address-info">
+        <h3>Address</h3>
+        <ul>
+          <li><strong>Street:</strong> {{ (user()!.address.street || '') + ' ' + (user()!.address.suite || '') || '-' }}</li>
+          <li><strong>City:</strong> {{ user()!.address.city || '-' }}</li>
+          <li><strong>Zip Code:</strong> {{ user()!.address.zipcode || '-' }}</li>
+          <li><strong>Coordinates:</strong> Lat {{ user()!.address.geo.lat || '-' }}, Lng {{ user()!.address.geo.lng || '-' }}</li>
+        </ul>
+      </div>
+
+      @if (user()!.company) {
+        <div class="company-info">
+          <h3>Company</h3>
+          <ul>
+            <li><strong>Name:</strong> {{ user()!.company!.name || '-' }}</li>
+            <li><strong>Catch Phrase:</strong> {{ user()!.company!.catchPhrase || '-' }}</li>
+            <li><strong>BS:</strong> {{ user()!.company!.bs || '-' }}</li>
+          </ul>
+        </div>
+      } @else {
+        <div class="company-info">
+          <h3>Company</h3>
+          <p>-</p>
+        </div>
+      }
+    </div>
+  } @else if (!loading()) {
+    <p class="error">User not found.</p>
+  }
+</div>

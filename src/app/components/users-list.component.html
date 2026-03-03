@@ -1,0 +1,109 @@
+<div class="container">
+  <h1>Users List</h1>
+
+  <!-- Search Input -->
+  <div class="search-container">
+    <input
+      #searchInput
+      type="text"
+      placeholder="Search by name, username, or email..."
+      [value]="searchTerm()"
+      (input)="onSearchChange(searchInput.value)"
+      class="search-input"
+    />
+  </div>
+
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="loading">Loading users...</div>
+  }
+
+  <!-- Error State -->
+  @if (error()) {
+    <div class="error">{{ error() }}</div>
+  }
+
+  <!-- Users List -->
+  @if (!loading() && !error()) {
+    <p class="info-text">
+      Page {{ currentPage() }} of {{ totalPages() }}
+      (Total: {{ filteredUsers().length }} users
+      @if (searchTerm()) {
+        - Filtered from {{ allUsers().length }} total)
+      } @else {
+        )
+      }
+    </p>
+
+    @if (filteredUsers().length > 0) {
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Username</th>
+            <th>Email</th>
+            <th>City</th>
+            <th>Phone</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of paginatedUsers(); track user.id) {
+            <tr>
+              <td>{{ user.name || '-' }}</td>
+              <td>{{ user.username || '-' }}</td>
+              <td>{{ user.email || '-' }}</td>
+              <td>{{ user.address.city || '-' }}</td>
+              <td>{{ user.phone || '-' }}</td>
+              <td>
+                <a [routerLink]="['/user', user.id]" class="btn-view">View Details</a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <!-- Empty State -->
+      <p class="no-data">
+        @if (searchTerm()) {
+          No users match your search.
+        } @else {
+          No users found.
+        }
+      </p>
+    }
+
+    <!-- Pagination -->
+    @if (filteredUsers().length > 0) {
+      <div class="pagination">
+        <button
+          (click)="onPrevPage()"
+          [disabled]="currentPage() === 1"
+          class="btn"
+        >
+          ← Previous
+        </button>
+
+        <div class="page-numbers">
+          @for (page of getPageNumbers(); track page) {
+            <button
+              (click)="goToPage(page)"
+              [class.active]="page === currentPage()"
+              class="btn-page"
+            >
+              {{ page }}
+            </button>
+          }
+        </div>
+
+        <button
+          (click)="onNextPage()"
+          [disabled]="currentPage() === totalPages()"
+          class="btn"
+        >
+          Next →
+        </button>
+      </div>
+    }
+  }
+</div>
